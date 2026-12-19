@@ -1,0 +1,897 @@
+        /* ページ全体・カード描画ともに Shippori Mincho SemiBold (600) を固定使用 */
+        :root {
+            --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes focus-in {
+            from {
+                opacity: 0;
+                filter: blur(10px);
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+        }
+
+        @keyframes focus-out {
+            from {
+                opacity: 1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                filter: blur(6px);
+                transform: scale(0.985);
+            }
+        }
+
+        @keyframes splash-focus-in {
+            from {
+                opacity: 0;
+                filter: blur(10px);
+                transform: scale(0.96);
+            }
+            to {
+                opacity: 1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+        }
+
+        @keyframes splash-focus-out {
+            from {
+                opacity: 1;
+                filter: blur(0);
+                transform: scale(1);
+            }
+            to {
+                opacity: 0;
+                filter: blur(6px);
+                transform: scale(0.985);
+            }
+        }
+
+        @media (max-width: 640px) {
+            @keyframes focus-in {
+                from {
+                    opacity: 0;
+                    transform: translate3d(0, 5px, 0) scale(0.985);
+                }
+                to {
+                    opacity: 1;
+                    transform: translate3d(0, 0, 0) scale(1);
+                }
+            }
+
+            @keyframes focus-out {
+                from {
+                    opacity: 1;
+                    transform: translate3d(0, 0, 0) scale(1);
+                }
+                to {
+                    opacity: 0;
+                    transform: translate3d(0, 3px, 0) scale(0.99);
+                }
+            }
+        }
+
+        @keyframes menuDrawerSlideIn {
+            from {
+                opacity: 0.85;
+                transform: translateX(-100%);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .opening-splash {
+            position: fixed;
+            z-index: 100;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            pointer-events: none;
+        }
+
+        .opening-splash-logo {
+            width: min(86.8vw, 476px);
+            height: auto;
+            object-fit: contain;
+            animation: splash-focus-in 1.55s var(--ease-smooth) both;
+        }
+
+        @media (max-width: 380px) {
+            .opening-splash-logo {
+                width: 86.8vw;
+                max-width: 330px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .opening-splash-logo,
+            .opening-splash.is-leaving,
+            .focus-in,
+            .focus-out,
+            .reveal,
+            .canvas-fade {
+                animation-duration: 0.01ms !important;
+            }
+        }
+
+        .focus-in {
+            animation: focus-in 0.65s var(--ease-smooth) both;
+        }
+
+        .focus-out {
+            animation: focus-out 0.55s var(--ease-smooth) both;
+        }
+
+        .opening-splash.is-leaving {
+            animation: splash-focus-out 0.45s var(--ease-smooth) forwards;
+        }
+
+        body.splash-active {
+            overflow: hidden;
+        }
+
+        html {
+            min-height: 100%;
+            background: #fff;
+            scrollbar-gutter: stable;
+            overscroll-behavior-y: none;
+        }
+
+        body {
+            font-family: "Shippori Mincho", serif;
+            font-weight: 600;
+            background-color: #f5f5f4;
+            background-image: url("image/背景パターン.png");
+            background-repeat: repeat;
+            color: #1c1917;
+            overflow-x: clip;
+            overscroll-behavior-y: none;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            isolation: isolate;
+            background-color: #fff;
+        }
+
+        /* Liquid Glassヘッダー: 薄い色面、色彩強調、反射するハイライトを重ねる。 */
+        header.bg-white {
+            background-color: rgba(255, 255, 255, 0.3);
+            background-image: linear-gradient(105deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.18) 48%, rgba(255, 255, 255, 0.42));
+            border-bottom-color: rgba(255, 255, 255, 0.62);
+            box-shadow: 0 1px 0 rgba(255, 255, 255, 0.52), 0 8px 28px rgba(28, 25, 23, 0.06);
+            -webkit-backdrop-filter: blur(20px) saturate(1.35);
+            backdrop-filter: blur(20px) saturate(1.35);
+        }
+
+        header::before {
+            position: absolute;
+            z-index: -1;
+            top: -100vh;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(255, 255, 255, 0.3);
+            content: "";
+            pointer-events: none;
+        }
+
+        .font-shippori {
+            font-family: "Shippori Mincho", serif;
+            font-weight: 600;
+        }
+
+        .header-brand-row {
+            position: relative;
+            height: 64px;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .header-brand-row {
+                height: 72px;
+            }
+        }
+
+        .header-brand-row .site-menu-toggle {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .header-brand-row img {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            max-width: calc(100% - 80px);
+            transform: translate(-50%, -50%);
+        }
+
+        /* Liquid Glassサーフェス: 透過・彩度・反射ハイライト・内側の縁で奥行きを出す。 */
+        .home-panel,
+        #panel-types,
+        #panel-profile,
+        #panel-preview .preview-panel-card {
+            background-color: rgba(255, 255, 255, 0.34);
+            background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.22) 42%, rgba(255, 255, 255, 0.08) 100%);
+            border-color: rgba(255, 255, 255, 0.66);
+            box-shadow:
+                0 12px 32px rgba(28, 25, 23, 0.08),
+                inset 0 1px 0 rgba(255, 255, 255, 0.72),
+                inset 0 -1px 0 rgba(255, 255, 255, 0.2);
+            -webkit-backdrop-filter: blur(18px) saturate(1.3);
+            backdrop-filter: blur(18px) saturate(1.3);
+        }
+
+        .home-panel {
+            max-width: 760px;
+            margin-inline: auto;
+        }
+
+        .home-template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 220px));
+            justify-content: center;
+            gap: 16px;
+        }
+
+        .home-template-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid #e7e5e4;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.36));
+            color: #44403c;
+            box-shadow: 0 6px 18px rgba(28, 25, 23, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            -webkit-backdrop-filter: blur(12px) saturate(1.25);
+            backdrop-filter: blur(12px) saturate(1.25);
+        }
+
+        .home-template-card img {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 2693 / 3811;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f5f5f4;
+        }
+
+        .home-template-card span {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .site-menu-toggle {
+            flex: 0 0 36px;
+            display: flex;
+            width: 36px;
+            height: 36px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.38);
+            color: #44403c;
+            font-size: 16px;
+            box-shadow: 0 4px 14px rgba(28, 25, 23, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+            -webkit-backdrop-filter: blur(14px) saturate(1.25);
+            backdrop-filter: blur(14px) saturate(1.25);
+        }
+
+        .site-menu {
+            position: fixed;
+            z-index: 45;
+            inset: 0;
+        }
+
+        .site-menu.hidden {
+            display: none;
+        }
+
+        .site-menu-backdrop {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: rgba(28, 25, 23, 0.42);
+        }
+
+        .site-menu-drawer {
+            position: relative;
+            width: min(320px, 85vw);
+            height: 100%;
+            padding: 20px;
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.56));
+            border-right: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow: 8px 0 32px rgba(28, 25, 23, 0.14), inset -1px 0 0 rgba(255, 255, 255, 0.4);
+            -webkit-backdrop-filter: blur(22px) saturate(1.35);
+            backdrop-filter: blur(22px) saturate(1.35);
+        }
+
+        .site-menu:not(.hidden) .site-menu-drawer {
+            animation: menuDrawerSlideIn 0.34s var(--ease-smooth) both;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .site-menu:not(.hidden) .site-menu-drawer {
+                animation-duration: 0.01ms;
+            }
+        }
+
+        .site-menu-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e7e5e4;
+        }
+
+        .site-menu-heading h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .site-menu-close {
+            display: flex;
+            width: 36px;
+            height: 36px;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 50%;
+            background: #f5f5f4;
+            color: #57534e;
+        }
+
+        .site-menu-links {
+            display: grid;
+            gap: 12px;
+            padding-top: 16px;
+        }
+
+        .site-menu-links button,
+        .site-menu-links a {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            color: #44403c;
+            text-align: left;
+            text-decoration: none;
+            position: relative;
+            transition:
+                color 0.24s var(--ease-smooth),
+                background 0.24s var(--ease-smooth),
+                box-shadow 0.24s var(--ease-smooth),
+                transform 0.24s var(--ease-smooth);
+        }
+
+        .site-menu-links button::after,
+        .site-menu-links a::after {
+            position: absolute;
+            top: 50%;
+            right: 12px;
+            content: "→";
+            opacity: 0;
+            transform: translate(-8px, -50%);
+            transition: opacity 0.24s var(--ease-smooth), transform 0.24s var(--ease-smooth);
+        }
+
+        .site-menu-links button:hover,
+        .site-menu-links button:focus-visible,
+        .site-menu-links button:active,
+        .site-menu-links a:hover,
+        .site-menu-links a:focus-visible,
+        .site-menu-links a:active {
+            color: #8f1d1d;
+            background: linear-gradient(90deg, rgba(166, 0, 0, 0.18) 0%, rgba(166, 0, 0, 0.08) 58%, rgba(166, 0, 0, 0) 100%);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .site-menu-links button:hover::after,
+        .site-menu-links button:focus-visible::after,
+        .site-menu-links button:active::after,
+        .site-menu-links a:hover::after,
+        .site-menu-links a:focus-visible::after,
+        .site-menu-links a:active::after {
+            opacity: 1;
+            transform: translate(0, -50%);
+        }
+
+        .site-menu-links button:focus-visible,
+        .site-menu-links a:focus-visible {
+            outline: 2px solid rgba(166, 0, 0, 0.35);
+            outline-offset: 3px;
+        }
+
+        .site-menu-links button:disabled {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
+        /* 上品で滑らかなアニメーション定義 */
+        @keyframes modalPopSmooth {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .reveal {
+            opacity: 0;
+            animation: focus-in 0.65s var(--ease-smooth) forwards;
+        }
+        .reveal-delay-1 { animation-delay: 0.06s; }
+        .reveal-delay-2 { animation-delay: 0.14s; }
+        .reveal-delay-3 { animation-delay: 0.22s; }
+
+        .canvas-fade {
+            animation: focus-in 0.38s var(--ease-smooth);
+        }
+
+        #type-buttons button {
+            opacity: 1;
+            transition: opacity 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        #type-buttons.has-selection button:not(.is-selected) {
+            opacity: 0.55;
+        }
+
+        #type-buttons button.is-selected {
+            opacity: 1;
+            box-shadow: 0 3px 8px rgba(28, 25, 23, 0.28);
+        }
+
+        #type-buttons button:not(.is-selected) {
+            box-shadow: none;
+        }
+
+        #type-buttons button:focus-visible {
+            outline: 2px solid #A60000;
+            outline-offset: 2px;
+        }
+
+        .motion-btn {
+            transition: transform 0.22s var(--ease-smooth), background-color 0.22s var(--ease-smooth), border-color 0.22s var(--ease-smooth), box-shadow 0.22s var(--ease-smooth);
+        }
+        .motion-btn:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+        .motion-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .modal-backdrop:not(.hidden) {
+            animation: focus-in 0.25s var(--ease-smooth) forwards;
+        }
+        .modal-backdrop:not(.hidden) .modal-card {
+            animation: modalPopSmooth 0.32s var(--ease-smooth) forwards;
+        }
+
+        .toast-pop:not(.hidden) {
+            animation: modalPopSmooth 0.28s var(--ease-smooth) forwards;
+        }
+
+        .mobile-step-back {
+            position: fixed;
+            z-index: 29;
+            left: 7%;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
+            display: block;
+            width: 13%;
+            min-width: 44px;
+            max-width: 100px;
+            height: 44px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        .mobile-step-back.hidden {
+            display: none;
+        }
+
+        .mobile-step-back img,
+        .mobile-step-next img {
+            display: block;
+            width: auto;
+            height: 100%;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .mobile-step-next img {
+            max-height: none;
+        }
+
+        .mobile-step-next {
+            position: fixed;
+            z-index: 29;
+            left: 50%;
+            bottom: calc(env(safe-area-inset-bottom, 0px) + 48px);
+            display: flex;
+            width: 54%;
+            min-width: 185px;
+            max-width: 360px;
+            height: 52.8px;
+            margin-inline: auto;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            transform: translateX(-50%);
+        }
+
+        .mobile-step-next.hidden {
+            display: none;
+        }
+
+        body[data-step="type"] #mobile-btn-switch:disabled:not(.is-focusing-out) {
+            display: none;
+        }
+
+        .mobile-step-next:hover:not(:disabled) {
+            transform: translateX(-50%) translateY(-1px);
+        }
+
+        .mobile-step-next:active:not(:disabled) {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .back-to-top {
+            position: fixed;
+            z-index: 25;
+            right: 16px;
+            bottom: 82px;
+            display: flex;
+            width: 42px;
+            height: 42px;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d6d3d1;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #57534e;
+            box-shadow: 0 2px 8px rgba(28, 25, 23, 0.14);
+            font-size: 15px;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translateY(6px);
+            transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+        }
+
+        .back-to-top.is-visible {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        body[data-step="preview"] .back-to-top {
+            bottom: 16px;
+        }
+
+        .preview-download {
+            display: flex;
+            width: fit-content;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            margin: -8px auto 0;
+            padding: 4px 9px;
+            border: 0;
+            background: transparent;
+            color: #57534e;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* プレビュー枠の左下に戻るボタンを置くため、下部にボタン分の余白を確保する。 */
+        .preview-panel-card {
+            position: relative;
+            padding-bottom: 5rem;
+        }
+
+        .preview-back-button {
+            position: absolute;
+            left: 16px;
+            bottom: 16px;
+            display: flex;
+            width: 72px;
+            justify-content: center;
+            padding: 0;
+            border: 0;
+            background: transparent;
+        }
+
+        .preview-back-button img {
+            display: block;
+            width: 70%;
+            height: auto;
+        }
+
+        .footer-links {
+            display: flex;
+            width: min(100%, 600px);
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .footer-bug-link {
+            display: flex;
+            height: 12px;
+            align-items: center;
+            color: #57534e;
+            font-size: 11px;
+            line-height: 12px;
+            opacity: 0.78;
+            text-decoration: none;
+        }
+
+        .footer-right-links {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 3px;
+        }
+
+        .footer-right-links a {
+            display: flex;
+            height: 13px;
+            align-items: center;
+        }
+
+        .footer-links img {
+            display: block;
+            width: auto;
+            height: 12px;
+            max-width: 44vw;
+            opacity: 0.72;
+            object-fit: contain;
+        }
+
+        .footer-copyright {
+            width: auto;
+            height: 16px;
+            max-width: calc(100vw - 32px);
+            opacity: 0.72;
+            object-fit: contain;
+        }
+
+        .footer-copyright-wrap {
+            padding: 6px 0 8px;
+        }
+
+        .footer-divider {
+            width: min(600px, calc(100% - 32px));
+            margin: 0 auto;
+            border: 0;
+            border-top: 1px solid #C7C7C7;
+        }
+
+        @media (max-width: 1023px) {
+            body[data-step="type"] .footer-copyright-wrap,
+            body[data-step="form"] .footer-copyright-wrap {
+                padding-bottom: 80px;
+            }
+
+            body[data-step="preview"] .footer-copyright-wrap {
+                padding-bottom: 8px;
+            }
+
+            #panel-profile {
+                scroll-margin-top: 108px;
+            }
+
+            body[data-step="preview"] main {
+                padding-bottom: 12px !important;
+            }
+
+            #panel-preview {
+                padding-bottom: 1.5rem;
+            }
+        }
+
+        /*
+         * 420px以下のスマホでは、端末の実画面幅をそのまま使用し、
+         * 指定幅による左右の余白やレイアウトずれを防ぐ。
+         */
+        @media (max-width: 420px) {
+            html,
+            body {
+                width: 100%;
+                max-width: none;
+                margin-inline: auto;
+            }
+
+            body {
+                min-width: 0;
+                background-color: #f3f2ef;
+                background-image: url("image/背景パターン.png");
+                background-repeat: repeat;
+            }
+
+            header {
+                background: #ffffff;
+                box-shadow: 0 1px 0 rgba(28, 25, 23, 0.04);
+            }
+
+            header > div:first-child {
+                padding-block: 10px;
+            }
+
+            .header-brand-row {
+                height: 52px;
+            }
+
+            header > div:first-child img {
+                height: 32px;
+            }
+
+            header [id="tab-form"],
+            header [id="tab-preview"] {
+                min-height: 38px;
+                border-bottom-width: 3px;
+            }
+
+            body > header,
+            body > main {
+                width: 100%;
+                max-width: none;
+                margin-inline: auto;
+            }
+
+            main {
+                min-width: 0;
+                padding-inline: 12px !important;
+                padding-block: 12px 74px !important;
+            }
+
+            main section,
+            main section > div {
+                min-width: 0;
+            }
+
+            img,
+            canvas,
+            input,
+            textarea,
+            button {
+                max-width: 100%;
+            }
+
+            canvas,
+            #modal-image {
+                width: 100%;
+                height: auto;
+            }
+
+            #type-buttons {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            #type-buttons button {
+                width: 100%;
+                padding: 4px;
+                border-radius: 7px;
+            }
+
+            #type-buttons button img {
+                border-radius: 4px;
+            }
+
+            main section > div.rounded-2xl,
+            #panel-preview > div.rounded-2xl {
+                border-radius: 12px;
+                box-shadow: 0 3px 12px rgba(28, 25, 23, 0.10);
+            }
+
+            #list-oshi > div,
+            #list-music > div,
+            #list-oshi input,
+            #list-music input {
+                min-width: 0;
+            }
+
+            .mobile-step-back {
+                max-width: 64px;
+            }
+
+            .mobile-step-next {
+                max-width: 216px;
+            }
+
+            .back-to-top {
+                right: 12px;
+            }
+
+            #save-modal {
+                padding: 12px;
+            }
+
+            #save-modal .modal-card {
+                max-width: 356px;
+            }
+        }
+
+        /* スマホでは大きな backdrop-filter の再描画負荷を抑え、ガラス感は透過色で残す。 */
+        @media (max-width: 640px) {
+            html {
+                scrollbar-gutter: auto;
+                touch-action: pan-x pan-y;
+            }
+
+            body {
+                min-width: 0;
+                touch-action: pan-x pan-y;
+            }
+
+            main,
+            main section,
+            main section > div,
+            #panel-profile,
+            #panel-profile > *,
+            #panel-profile .flex,
+            #panel-profile .grid {
+                min-width: 0;
+            }
+
+            #panel-profile input,
+            #panel-profile textarea,
+            #panel-profile select {
+                box-sizing: border-box;
+                min-width: 0;
+                max-width: 100%;
+                font-size: 16px;
+            }
+
+            header.bg-white,
+            .home-panel,
+            #panel-types,
+            #panel-profile,
+            #panel-preview .preview-panel-card,
+            .site-menu-drawer {
+                -webkit-backdrop-filter: blur(5px) saturate(1.08);
+                backdrop-filter: blur(5px) saturate(1.08);
+            }
+
+            .home-template-card,
+            .site-menu-toggle {
+                -webkit-backdrop-filter: none;
+                backdrop-filter: none;
+            }
+        }
+
