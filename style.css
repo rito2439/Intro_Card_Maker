@@ -759,8 +759,8 @@
 
         .footer-copyright {
             width: auto;
-            height: 16px;
-            max-width: calc(100vw - 32px);
+            height: 6.72px;
+            max-width: calc(100vw - 24px);
             opacity: 0.72;
             object-fit: contain;
         }

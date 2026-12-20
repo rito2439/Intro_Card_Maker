@@ -454,7 +454,7 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
             updateBreadcrumb(step);
             updateTypeButtonsUI();
             document.body.dataset.step = step;
-            footer.classList.toggle('hidden', step !== 'preview');
+            footer.classList.toggle('hidden', step !== 'preview' && step !== 'home');
 
             if (step === 'home') {
                 panelHome.classList.remove('hidden');
