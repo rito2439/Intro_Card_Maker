@@ -1,47 +1,13 @@
 /* =====================================================================
-         * 1. 台紙タイプ設定（imageフォルダ内の全台紙画像）
-         * ===================================================================== */
-        const CARD_TYPES = [
-            { id: 'type1', label: 'タイプ1', src: 'image/テンプレート1/type1.png' },
-            { id: 'type2_a', label: 'タイプ2-A', src: 'image/テンプレート1/type2_A.png' },
-            { id: 'type2_b', label: 'タイプ2-B', src: 'image/テンプレート1/type2_B.png' },
-            { id: 'type3_a', label: 'タイプ3-A', src: 'image/テンプレート1/type3_A.png' },
-            { id: 'type3_b', label: 'タイプ3-B', src: 'image/テンプレート1/type3_B.png' },
-            { id: 'type4_a', label: 'タイプ4-A', src: 'image/テンプレート1/type4_A.png' },
-            { id: 'type4_b', label: 'タイプ4-B', src: 'image/テンプレート1/type4_B.png' },
-            { id: 'type5_a', label: 'タイプ5-A', src: 'image/テンプレート1/type5_A.png' },
-            { id: 'type5_b', label: 'タイプ5-B', src: 'image/テンプレート1/type5_B.png' },
-            { id: 'type6_a', label: 'タイプ6-A', src: 'image/テンプレート1/type6_A.png' },
-            { id: 'type6_b', label: 'タイプ6-B', src: 'image/テンプレート1/type6_B.png' }
-        ];
-        const CARD_TYPE_TEXT_COLORS = {
-            type1: '#000000',
-            type2: '#600606',
-            type3: '#925F04',
-            type4: '#032653',
-            type5: '#114B49',
-            type6: '#B43E1A'
-        };
-
-        /* =====================================================================
-         * 2. カード上の文字の位置と大きさ
-         * x / y はカード画像の左上を (0, 0) とした位置（%）。
-         * size は文字サイズ、maxW は文字の最大幅（どちらもカード幅に対する%）。
-         * 例: x を大きくすると右へ、y を大きくすると下へ、size を大きくすると文字が大きくなる。
-         * 位置や大きさを変えるときは、まず選んだ台紙でプレビューを確認する。
-         * ===================================================================== */
-        const LAYOUT = {
-            name:    { x: 50,   y: 31.5, size: 4.0, align: 'center', maxW: 60 },
-            xid:     { x: 50,   y: 40.3, size: 2.8, align: 'center', maxW: 60 },
-            age:     { x: 34,   y: 48.0, size: 2.8, align: 'center', maxW: 26 },
-            gender:  { x: 66,   y: 48.0, size: 2.8, align: 'center', maxW: 26 },
-            oshi:    { x: 50,   y: 56.0, size: 2.7, align: 'center', maxW: 58 },
-            music:   { x: 50,   y: 64.0, size: 2.5, align: 'center', maxW: 58 },
-            message: { x: 50,   y: 76.5, size: 2.5, align: 'center', maxW: 58, valign: 'bottom' },
-            year:    { x: 65.0, y: 83.0, size: 2.0, align: 'right',  maxW: 12 },
-            month:   { x: 69.5, y: 83.0, size: 2.0, align: 'right',  maxW: 8  },
-            day:     { x: 74.4, y: 83.0, size: 2.0, align: 'right',  maxW: 8  }
-        };
+ * 1. JSON形式のテンプレート設定
+ * ===================================================================== */
+const templateDataElement = document.getElementById('card-template-data');
+if (!templateDataElement) throw new Error('card-template-data のJSON設定が見つかりません');
+const TEMPLATE_DATA = JSON.parse(templateDataElement.textContent);
+if (!Array.isArray(TEMPLATE_DATA.templates) || !TEMPLATE_DATA.layouts) {
+    throw new Error('テンプレートJSONの形式が正しくありません');
+}
+const CARD_TYPES = TEMPLATE_DATA.templates;
 
         /* =====================================================================
          * 3. 入力内容と現在選択中のタイプを管理する状態オブジェクト
@@ -167,11 +133,11 @@
 
             baseImg.onerror = () => {
                 baseImgLoaded = false;
-                console.error(`台紙画像を読み込めません: ${target.src}`);
+                console.error(`台紙画像を読み込めません: ${target.backgroundImage}`);
                 drawCard();
             };
 
-            baseImg.src = target.src;
+            baseImg.src = target.backgroundImage;
         }
 
         function buildTypeButtons() {
@@ -183,9 +149,9 @@
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.dataset.typeId = t.id;
-                btn.setAttribute('aria-label', t.label);
+                btn.setAttribute('aria-label', t.name);
                 btn.innerHTML = `
-                    <img src="${t.src}" alt="" class="w-full aspect-[2693/3811] object-cover rounded-lg border border-stone-200 bg-stone-100">
+                    <img src="${t.backgroundImage}" alt="" class="w-full aspect-[2693/3811] object-cover rounded-lg border border-stone-200 bg-stone-100">
                 `;
                 btn.className = 'template-choice min-w-0 p-1 rounded-lg bg-white border border-stone-200 shadow-sm';
                 btn.addEventListener('click', () => {
@@ -324,11 +290,16 @@
                 ctx.fillText('台紙画像を読み込み中...', W / 2, H / 2);
             }
 
-            const typeFamily = state.typeId.match(/^type[1-6]/)?.[0] || 'type1';
-            ctx.fillStyle = CARD_TYPE_TEXT_COLORS[typeFamily];
+            const template = CARD_TYPES.find(item => item.id === state.typeId) || CARD_TYPES[0];
+            const layout = TEMPLATE_DATA.layouts[template.layoutId];
+            if (!layout) throw new Error(`テンプレート ${template.id} のレイアウト設定が見つかりません`);
             ctx.textBaseline = 'middle';
 
-            Object.keys(LAYOUT).forEach(key => {
+            const fieldKeys = new Set([
+                ...Object.keys(layout.fields),
+                ...Object.keys(template.fields || {})
+            ]);
+            fieldKeys.forEach(key => {
                 let value = '';
                 if (key === 'oshi') {
                     value = joinListForCard(state.oshiList);
@@ -342,19 +313,26 @@
                 }
                 if (!value) return;
 
-                const cfg = LAYOUT[key];
-                const fontSize = (cfg.size / 100) * W;
+                const cfg = { ...layout.fields[key], ...(template.fields?.[key] || {}) };
+                const scaleX = W / template.baseSize.width;
+                const scaleY = H / template.baseSize.height;
+                const fontSize = cfg.fontSize * scaleX;
                 const lineHeight = fontSize * 1.38;
-                const drawX = (cfg.x / 100) * W;
-                const drawY = (cfg.y / 100) * H;
-                const maxW = (cfg.maxW / 100) * W;
+                const drawX = cfg.x * scaleX;
+                const drawY = cfg.y * scaleY;
+                const maxW = cfg.maxWidth * scaleX;
 
                 ctx.font = `600 ${fontSize}px "Shippori Mincho", serif`;
-                ctx.textAlign = cfg.align || 'center';
+                ctx.textAlign = cfg.textAlign || 'center';
+                ctx.fillStyle = cfg.color || template.textColor;
 
                 const lines = wrapText(value, maxW);
                 const totalH = (lines.length - 1) * lineHeight;
-                const startY = cfg.valign === 'bottom' ? drawY - totalH : drawY - totalH / 2;
+                const startY = cfg.direction === 'up'
+                    ? drawY - totalH
+                    : cfg.direction === 'down'
+                        ? drawY
+                        : drawY - totalH / 2;
 
                 lines.forEach((line, idx) => {
                     ctx.fillText(line, drawX, startY + idx * lineHeight);
@@ -411,6 +389,50 @@
             window.open(intentUrl, '_blank', 'noopener,noreferrer');
         }
 
+        function updateBreadcrumb(step) {
+            const list = document.getElementById('breadcrumb-items');
+            if (!list) return;
+
+            const trails = {
+                home: [{ label: 'ホーム', step: 'home' }],
+                type: [
+                    { label: 'ホーム', step: 'home' },
+                    { label: 'テンプレート選択', step: 'type' }
+                ],
+                form: [
+                    { label: 'ホーム', step: 'home' },
+                    { label: 'テンプレート選択', step: 'type' },
+                    { label: '入力フォーム', step: 'form' }
+                ],
+                preview: [
+                    { label: 'ホーム', step: 'home' },
+                    { label: 'テンプレート選択', step: 'type' },
+                    { label: '入力フォーム', step: 'form' },
+                    { label: 'プレビュー', step: 'preview' }
+                ]
+            };
+            const trail = trails[step] || trails.home;
+            list.replaceChildren();
+
+            trail.forEach((item, index) => {
+                const listItem = document.createElement('li');
+                listItem.className = 'breadcrumb-item';
+                if (index === trail.length - 1) {
+                    const current = document.createElement('span');
+                    current.textContent = item.label;
+                    current.setAttribute('aria-current', 'page');
+                    listItem.appendChild(current);
+                } else {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.dataset.breadcrumbStep = item.step;
+                    button.textContent = item.label;
+                    listItem.appendChild(button);
+                }
+                list.appendChild(listItem);
+            });
+        }
+
         /* =====================================================================
          * 8. スマホ用タブ切替
          * ===================================================================== */
@@ -429,6 +451,7 @@
 
             if (!panelHome || !panelTypes || !panelProfile || !panelForm || !panelPreview || !mobileTabs || !mobileBtn || !mobileBack || !footer) return;
             currentStep = step;
+            updateBreadcrumb(step);
             updateTypeButtonsUI();
             document.body.dataset.step = step;
             footer.classList.toggle('hidden', step !== 'preview');
@@ -556,6 +579,13 @@
                     switchStep(targetStep);
                 });
             });
+            const breadcrumbList = document.getElementById('breadcrumb-items');
+            if (breadcrumbList) {
+                breadcrumbList.addEventListener('click', event => {
+                    const button = event.target.closest('button[data-breadcrumb-step]');
+                    if (button) switchStep(button.dataset.breadcrumbStep);
+                });
+            }
             document.addEventListener('keydown', event => {
                 if (event.key === 'Escape' && !document.getElementById('site-menu')?.classList.contains('hidden')) {
                     setSiteMenuOpen(false);
