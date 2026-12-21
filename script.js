@@ -34,11 +34,42 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
         let baseImgLoaded = false;
 
         // 配列内の空欄を除いて「 / 」で連結するヘルパー関数
-        function joinListForCard(list) {
+        function joinListForCard(list, maxCount) {
             return (list || [])
-                .map(s => (s || '').trim())
+                .map(s => truncateWeightedText((s || '').trim(), maxCount))
                 .filter(Boolean)
                 .join(' / ');
+        }
+
+        function getWeightedCharacterCount(text) {
+            let count = 0;
+            for (const char of text || '') {
+                const code = char.codePointAt(0);
+                const isHalfWidth = code <= 0x007F
+                    || (code >= 0xFF61 && code <= 0xFFDC);
+                count += isHalfWidth ? 0.5 : 1;
+            }
+            return count;
+        }
+
+        function truncateWeightedText(text, maxCount) {
+            let count = 0;
+            let result = '';
+            for (const char of text || '') {
+                const code = char.codePointAt(0);
+                const isHalfWidth = code <= 0x007F
+                    || (code >= 0xFF61 && code <= 0xFFDC);
+                const weight = isHalfWidth ? 0.5 : 1;
+                if (count + weight > maxCount) break;
+                result += char;
+                count += weight;
+            }
+            return result;
+        }
+
+        function updateMusicWarning(input, warning) {
+            if (!warning) return;
+            warning.classList.toggle('hidden', getWeightedCharacterCount(input.value) <= 15);
         }
 
         // 推しキャラ・推し曲の入力ボックスを動的生成する関数（最大3つ）
@@ -56,23 +87,49 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
             const musicExamples = ['亡き王女の為のセプテット', 'ナイトオブナイツ', 'Bad Apple!!'];
 
             list.forEach((val, idx) => {
+                const group = document.createElement('div');
+                group.className = 'space-y-1';
+
                 const row = document.createElement('div');
                 row.className = 'flex items-center gap-2';
 
                 const input = document.createElement('input');
                 input.type = 'text';
                 input.maxLength = 30;
-                input.value = val || '';
+                if (listKey === 'oshiList' || listKey === 'musicList') {
+                    input.value = truncateWeightedText(val || '', 15);
+                    state[listKey][idx] = input.value;
+                } else {
+                    input.value = val || '';
+                }
                 input.placeholder = listKey === 'oshiList'
                     ? (oshiExamples[idx] || placeholderPrefix)
                     : (musicExamples[idx] || placeholderPrefix);
                 input.className = 'flex-1 px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-sm font-shippori focus:outline-none focus:ring-2 focus:ring-stone-800/20 focus:border-stone-800 transition';
                 input.addEventListener('input', (e) => {
+                    const maxCount = listKey === 'oshiList' ? 15 : 15;
+                    const attemptedCount = getWeightedCharacterCount(e.target.value);
+                    if (attemptedCount > maxCount) {
+                        e.target.value = truncateWeightedText(e.target.value, maxCount);
+                    }
                     state[listKey][idx] = e.target.value;
+                    if (listKey === 'musicList' || listKey === 'oshiList') {
+                        warning.classList.toggle('hidden', attemptedCount <= maxCount);
+                    }
                     drawCard();
                 });
 
                 row.appendChild(input);
+
+                let warning = null;
+                if (listKey === 'musicList' || listKey === 'oshiList') {
+                    warning = document.createElement('span');
+                    warning.className = 'block text-xs font-bold text-red-600';
+                    warning.textContent = '文字数が多すぎます';
+                    warning.setAttribute('role', 'status');
+                    warning.setAttribute('aria-live', 'polite');
+                    warning.classList.add('hidden');
+                }
 
                 if (list.length > 1) {
                     const delBtn = document.createElement('button');
@@ -90,7 +147,12 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
                     row.appendChild(delBtn);
                 }
 
-                container.appendChild(row);
+                group.appendChild(row);
+                if (warning) {
+                    group.appendChild(warning);
+                    updateMusicWarning(input, warning);
+                }
+                container.appendChild(group);
             });
 
             if (addBtn) {
@@ -268,6 +330,12 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
             return lines;
         }
 
+        function normalizeMessage(value) {
+            const normalized = (value || '').replace(/\r\n?/g, '\n');
+            const limited = Array.from(normalized).slice(0, 36).join('');
+            return limited.split('\n').slice(0, 2).join('\n');
+        }
+
         /* =====================================================================
          * 6. メイン描画処理
          * ===================================================================== */
@@ -302,12 +370,16 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
             fieldKeys.forEach(key => {
                 let value = '';
                 if (key === 'oshi') {
-                    value = joinListForCard(state.oshiList);
+                    value = joinListForCard(state.oshiList, 15);
                 } else if (key === 'music') {
-                    value = joinListForCard(state.musicList);
+                    value = joinListForCard(state.musicList, 15);
                 } else if (key === 'xid') {
-                    const xid = (state.xid || '').trim().replace(/^@+/, '');
+                    const xid = Array.from((state.xid || '').trim().replace(/^@+/, '')).slice(0, 20).join('');
                     value = xid ? `@${xid}` : '';
+                } else if (key === 'name') {
+                    value = truncateWeightedText((state.name || '').trim(), 10);
+                } else if (key === 'message') {
+                    value = normalizeMessage((state.message || '').trim());
                 } else {
                     value = (state[key] || '').trim();
                 }
@@ -326,7 +398,8 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
                 ctx.textAlign = cfg.textAlign || 'center';
                 ctx.fillStyle = cfg.color || template.textColor;
 
-                const lines = wrapText(value, maxW);
+                let lines = wrapText(value, maxW);
+                if (key === 'message') lines = lines.slice(0, 2);
                 const totalH = (lines.length - 1) * lineHeight;
                 const startY = cfg.direction === 'up'
                     ? drawY - totalH
@@ -551,10 +624,48 @@ const CARD_TYPES = TEMPLATE_DATA.templates;
                 const el = document.getElementById(id);
                 if (!el) return;
                 el.addEventListener('input', () => {
+                    if (key === 'name') {
+                        const attemptedCount = getWeightedCharacterCount(el.value);
+                        if (attemptedCount > 10) {
+                            el.value = truncateWeightedText(el.value, 10);
+                        }
+                        const warning = document.getElementById('name-limit-warning');
+                        if (warning) {
+                            warning.classList.toggle('hidden', attemptedCount <= 10);
+                        }
+                    }
+                    if (key === 'xid') {
+                        el.value = el.value.replace(/^@+/, '').slice(0, 20);
+                    }
+                    if (key === 'message') {
+                        const normalized = normalizeMessage(el.value);
+                        if (el.value !== normalized) el.value = normalized;
+                        const warning = document.getElementById('message-limit-warning');
+                        if (warning) {
+                            warning.classList.toggle('hidden', Array.from(normalized).length < 36);
+                        }
+                    }
                     state[key] = key === 'xid' ? el.value.replace(/^@+/, '') : el.value;
                     if (key === 'xid' && el.value !== state[key]) el.value = state[key];
                     drawCard();
                 });
+                if (key === 'message') {
+                    el.addEventListener('keydown', event => {
+                        if (event.key !== 'Enter') return;
+                        const newlineCount = (el.value.match(/\n/g) || []).length;
+                        if (newlineCount >= 1) event.preventDefault();
+                    });
+                    el.addEventListener('paste', event => {
+                        const pasted = event.clipboardData?.getData('text') || '';
+                        const start = el.selectionStart ?? el.value.length;
+                        const end = el.selectionEnd ?? start;
+                        const projected = el.value.slice(0, start) + pasted + el.value.slice(end);
+                        if (Array.from(projected.replace(/\r\n?/g, '\n')).length >= 36) {
+                            const warning = document.getElementById('message-limit-warning');
+                            if (warning) warning.classList.remove('hidden');
+                        }
+                    });
+                }
             });
 
             const bindClick = (id, handler) => {

@@ -82,7 +82,10 @@
             <div id="panel-profile" class="hidden bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-4 reveal reveal-delay-2">
                 <!-- 名前 -->
                 <div class="space-y-1.5">
-                    <label for="input-name" class="text-xs font-bold text-stone-700">名前</label>
+                    <div class="flex items-center gap-2">
+                        <label for="input-name" class="text-xs font-bold text-stone-700">名前</label>
+                        <span id="name-limit-warning" class="hidden text-xs font-bold text-red-600" role="status" aria-live="polite">文字数が多すぎます</span>
+                    </div>
                     <input id="input-name" type="text" maxlength="20" placeholder="八雲紫(24)" class="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-sm font-shippori focus:outline-none focus:ring-2 focus:ring-stone-800/20 focus:border-stone-800 transition">
                 </div>
 
@@ -91,7 +94,7 @@
                     <label for="input-xid" class="text-xs font-bold text-stone-700">ID (X)</label>
                     <div class="flex items-center bg-stone-50 border border-stone-300 rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-stone-800/20 focus-within:border-stone-800 transition">
                         <span class="pl-3.5 pr-1 text-sm font-shippori text-stone-600">@</span>
-                        <input id="input-xid" type="text" maxlength="25" placeholder="touhou_fan" class="w-full px-0 py-2 bg-transparent text-sm font-shippori border-0 focus:outline-none focus:ring-0">
+                        <input id="input-xid" type="text" maxlength="20" placeholder="touhou_fan" class="w-full px-0 py-2 bg-transparent text-sm font-shippori border-0 focus:outline-none focus:ring-0">
                     </div>
                 </div>
 
@@ -130,10 +133,13 @@
                     <div id="list-music" class="space-y-2"></div>
                 </div>
 
-                <!-- ひとこと（最初は下基準で表示し、改行すると上の行へ伸びる） -->
+                <!-- ひとこと（2行まで・36文字以内） -->
                 <div class="space-y-1.5">
-                    <label for="input-message" class="text-xs font-bold text-stone-700">ひとこと（改行すると上へ伸びる）</label>
-                    <textarea id="input-message" rows="3" maxlength="80" placeholder="原作も二次創作も大好きです！よろしくお願いします！" class="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-sm font-shippori focus:outline-none focus:ring-2 focus:ring-stone-800/20 focus:border-stone-800 transition resize-none"></textarea>
+                    <div class="flex items-center gap-2">
+                        <label for="input-message" class="text-xs font-bold text-stone-700">ひとこと</label>
+                        <span id="message-limit-warning" class="hidden text-xs font-bold text-red-600" role="status" aria-live="polite">36字以上は入力できません</span>
+                    </div>
+                    <textarea id="input-message" rows="2" maxlength="36" placeholder="原作も二次創作も大好きです！よろしくお願いします！" class="w-full px-3.5 py-2 bg-stone-50 border border-stone-300 rounded-xl text-sm font-shippori focus:outline-none focus:ring-2 focus:ring-stone-800/20 focus:border-stone-800 transition resize-none"></textarea>
                 </div>
 
             </div>
