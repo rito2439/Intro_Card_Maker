@@ -4,6 +4,15 @@
         }
 
 
+@font-face {
+  font-family: "Makinas4Flat";
+  src: url("./fonts/Makinas-4-Flat.otf") format("opentype");
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 
         @keyframes focus-in {
             from {
